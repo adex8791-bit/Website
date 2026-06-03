@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>九州親子自駕 7/24–7/29</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
+:root {
+  --bg:#f5f0eb; --card:#fdfaf7; --border:rgba(160,140,120,0.18);
+  --text:#3a3228; --muted:#9a8e82; --faint:#d8d0c8;
+  --shadow:0 2px 10px rgba(80,60,40,0.08);
+  --shadow-lg:0 4px 20px rgba(80,60,40,0.12);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { font-family:'Noto Sans TC',system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+header {
+  padding:16px 18px 12px; background:rgba(245,240,235,0.97);
+  border-bottom:1px solid var(--border); position:sticky; top:0; z-index:200;
+  backdrop-filter:blur(10px);
+}
+.header-top { display:flex; align-items:flex-start; justify-content:space-between; }
+.logo { font-family:'Cormorant Garamond',serif; font-size:1.3rem; font-weight:600; color:var(--text); }
+.logo span { color:#c8a078; font-style:italic; }
+.subtitle { font-size:0.67rem; color:var(--muted); margin-top:3px; letter-spacing:0.4px; }
+
+.tabs {
+  display:flex; gap:7px; padding:10px 14px; overflow-x:auto; scrollbar-width:none;
+  background:rgba(245,240,235,0.96); position:sticky; top:60px; z-index:199;
+  border-bottom:1px solid var(--border);
+}
+.tabs::-webkit-scrollbar { display:none; }
+.tab {
+  flex-shrink:0; padding:7px 14px; border-radius:50px;
+  border:1.5px solid var(--border); background:var(--card);
+  color:var(--muted); cursor:pointer; font-size:0.72rem;
+  font-family:'Noto Sans TC',sans-serif; transition:all 0.2s;
+  text-align:center; line-height:1.5; box-shadow:var(--shadow);
+}
+.tab.active { font-weight:700; color:#fff; border-color:transparent; box-shadow:var(--shadow-lg); }
+
+.content { padding:12px 14px 60px; max-width:640px; margin:0 auto; display:flex; flex-direction:column; gap:11px; }
+
+.day-header {
+  background:var(--card); border:1px solid var(--border); border-radius:16px;
+  padding:14px 16px; display:flex; align-items:center; gap:11px; box-shadow:var(--shadow);
+}
+.day-badge {
+  width:46px; height:46px; border-radius:13px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  flex-shrink:0; box-shadow:var(--shadow);
+}
+.day-badge .num { font-family:'Cormorant Garamond',serif; font-size:1.4rem; font-weight:600; color:#fff; line-height:1; }
+.day-badge .lbl { font-size:0.44rem; color:rgba(255,255,255,0.75); letter-spacing:1.5px; margin-top:1px; }
+.day-info { flex:1; min-width:0; }
+.day-title { font-size:0.9rem; font-weight:700; }
+.day-meta { font-size:0.68rem; color:var(--muted); margin-top:2px; }
+.stay-badge { padding:4px 10px; border-radius:20px; font-size:0.63rem; font-weight:500; white-space:nowrap; flex-shrink:0; border:1px solid; }
+
+.map-wrap { background:var(--card); border:1px solid var(--border); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); }
+.map-wrap svg { width:100%; display:block; }
+
+.chips { display:flex; flex-wrap:wrap; gap:6px; }
+.chip {
+  display:flex; align-items:center; gap:6px; background:var(--card);
+  border:1px solid var(--border); border-radius:20px; padding:5px 11px;
+  font-size:0.66rem; color:var(--muted); box-shadow:var(--shadow);
+}
+.chip-num { width:17px; height:17px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.58rem; font-weight:700; color:#fff; flex-shrink:0; }
+
+.timeline { display:flex; flex-direction:column; }
+.drive-row { padding:1px 0 1px 56px; }
+.drive-pill { display:inline-flex; align-items:center; gap:4px; font-size:0.64rem; padding:3px 10px; border-radius:20px; border:1px solid; }
+
+.depart-row { padding:2px 0; display:flex; align-items:stretch; }
+.depart-time-col { width:46px; flex-shrink:0; font-size:0.62rem; color:var(--muted); padding-top:14px; text-align:right; padding-right:8px; line-height:1.3; font-weight:500; }
+.depart-mid { display:flex; flex-direction:column; align-items:center; padding-top:13px; flex-shrink:0; }
+.depart-icon-circle { width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.8rem; border:1.5px dashed; background:var(--card); }
+.depart-line { width:1.5px; flex:1; min-height:12px; background:var(--faint); margin-top:3px; }
+.depart-card { flex:1; border:1.5px dashed; border-radius:13px; padding:10px 13px; margin:6px 0 6px 9px; background:var(--card); }
+.depart-card-top { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:3px; }
+.depart-label { font-size:0.7rem; font-weight:600; }
+.depart-tag { font-size:0.58rem; padding:2px 8px; border-radius:8px; border:1px solid; font-weight:500; }
+.depart-sub { font-size:0.69rem; color:var(--muted); line-height:1.55; }
+
+.tl-item { display:flex; }
+.tl-time { width:46px; flex-shrink:0; font-size:0.62rem; color:var(--muted); padding-top:16px; text-align:right; padding-right:8px; line-height:1.3; font-weight:500; }
+.tl-mid { display:flex; flex-direction:column; align-items:center; padding-top:15px; flex-shrink:0; }
+.tl-dot { width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.65rem; font-weight:700; color:#fff; flex-shrink:0; box-shadow:var(--shadow); }
+.tl-line { width:1.5px; flex:1; min-height:14px; background:var(--faint); margin-top:3px; }
+.tl-item:last-child .tl-line { display:none; }
+.tl-card { flex:1; background:var(--card); border:1px solid var(--border); border-radius:13px; padding:12px 13px; margin:6px 0 6px 9px; box-shadow:var(--shadow); }
+.tl-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:6px; margin-bottom:5px; }
+.tl-name { font-size:0.83rem; font-weight:700; color:var(--text); flex:1; line-height:1.4; }
+.tl-tag { font-size:0.58rem; padding:2px 8px; border-radius:8px; white-space:nowrap; flex-shrink:0; border:1px solid; font-weight:500; }
+.tl-note { font-size:0.71rem; color:var(--muted); line-height:1.6; }
+
+.tag-sight   { background:#eef8f4; color:#5a9e8e; border-color:rgba(142,200,184,0.4); }
+.tag-food    { background:#fdf5ea; color:#c09050; border-color:rgba(232,184,120,0.4); }
+.tag-hotel   { background:#f2eff8; color:#8878b0; border-color:rgba(176,160,208,0.4); }
+.tag-airport { background:#f8f0f6; color:#a878a0; border-color:rgba(200,168,192,0.4); }
+.tag-shop    { background:#fff0f5; color:#c06080; border-color:rgba(220,160,180,0.4); }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-top">
+    <div>
+      <div class="logo">九州 <span>親子自駕</span></div>
+      <div class="subtitle">7/24–7/29 · 福岡 → 大分 · 11人大家族</div>
+    </div>
+    <div style="font-size:1.35rem;margin-top:2px">🇯🇵</div>
+  </div>
+</header>
+<div class="tabs" id="tabs"></div>
+<div class="content" id="content"></div>
+
+<script>
+const W=360, H=230;
+
+// Per-day bounding boxes [minLng,maxLng,minLat,maxLat]
+const DAY_BBOX={
+  'd1':[130.33,130.46,33.575,33.605],
+  'd2':[130.14,131.02,33.52,33.97],
+  'd3':[130.375,130.425,33.577,33.600],
+  'd4':[130.46,131.56,33.22,33.56],
+  'd5':[131.33,131.54,33.24,33.35],
+  'd6':[131.36,131.78,33.30,33.52],
+};
+
+const COAST_GEO=[
+  [130.20,33.85],[130.35,33.95],[130.55,33.92],[130.75,33.88],[130.88,33.96],
+  [130.97,33.94],[131.18,33.88],[131.32,33.72],[131.45,33.62],[131.52,33.55],
+  [131.68,33.48],[131.87,33.30],[131.92,33.10],[131.85,32.95],[131.70,32.82],
+  [131.55,32.75],[131.38,32.68],[131.20,32.62],[131.00,32.55],[130.82,32.52],
+  [130.65,32.55],[130.48,32.62],[130.30,32.72],[130.15,32.85],[130.05,33.00],
+  [129.95,33.18],[129.88,33.35],[129.90,33.52],[130.00,33.65],[130.10,33.75],
+  [130.20,33.85]
+];
+
+function makeSVG(mapStops, color, stayInfo, dayId, departDrive, returnDrive){
+  const[bL0,bL1,bA0,bA1]=DAY_BBOX["d"+dayId]||[130.0,132.0,32.6,34.0];
+  const PAD=20;
+  function proj(lat,lng){
+    return [
+      Math.round(PAD+(lng-bL0)/(bL1-bL0)*(W-PAD*2)),
+      Math.round(PAD+(bA1-lat)/(bA1-bA0)*(H-PAD*2))
+    ];
+  }
+  // Coast
+  const cpts=COAST_GEO.filter(([lng,lat])=>lng>=bL0-0.5&&lng<=bL1+0.5&&lat>=bA0-0.5&&lat<=bA1+0.5);
+  const cD=cpts.map(([lng,lat],i)=>{const[x,y]=proj(lat,lng);return(i?'L':'M')+x+','+y;}).join(' ');
+  const coast=cD?`<path d="${cD}" fill="#ede8e0" stroke="#ccc4b8" stroke-width="1.2"/>`:'<rect width="360" height="230" fill="#ede8e0"/>';
+  // Points
+  const pts=mapStops.map(s=>proj(s.lat,s.lng));
+  // Polyline
+  const poly=pts.length>1?`<path d="${pts.map(([x,y],i)=>(i?'L':'M')+x+','+y).join(' ')}" fill="none" stroke="${color}" stroke-width="1.5" stroke-opacity="0.5" stroke-dasharray="5,3"/>`:'';
+  // Drive labels between segments
+  const driveSvg=mapStops.map((s,i)=>{
+    if(i===0||!s.driveLabel)return'';
+    const[x1,y1]=pts[i-1],[x2,y2]=pts[i];
+    const mx=Math.round((x1+x2)/2),my=Math.round((y1+y2)/2);
+    const lbl=s.driveLabel;
+    const tw=lbl.length*5.5+10;
+    return`<rect x="${Math.round(mx-tw/2)}" y="${my-7}" width="${Math.round(tw)}" height="13" rx="6" fill="rgba(255,255,255,0.93)" stroke="${color}" stroke-width="0.8"/><text x="${mx}" y="${my+4}" text-anchor="middle" font-size="7" fill="#333" font-family="system-ui" font-weight="700">${lbl}</text>`;
+  }).join('');
+
+  // Stay marker + depart/return dashed lines
+  let stayMark='', departLine='', returnLine='';
+  if(stayInfo){
+    const[sx,sy]=proj(stayInfo.lat,stayInfo.lng);
+    const inBbox=sx>=PAD&&sx<=W-PAD&&sy>=PAD&&sy<=H-PAD;
+
+    // Stay label box
+    if(inBbox){
+      const lbl=stayInfo.label;
+      const tw=lbl.length*5.5+10;
+      stayMark=`<rect x="${Math.round(sx-tw/2)}" y="${sy-9}" width="${Math.round(tw)}" height="15" rx="4" fill="rgba(255,255,255,0.95)" stroke="${color}" stroke-width="1.3"/><text x="${sx}" y="${sy+4}" text-anchor="middle" font-size="8" fill="#3a3228" font-family="system-ui" font-weight="700">${lbl}</text>`;
+    }
+
+    // Depart line: stay → first stop
+    if(inBbox&&pts.length>0&&departDrive){
+      const[fx,fy]=pts[0];
+      const mx=Math.round((sx+fx)/2), my=Math.round((sy+fy)/2);
+      const tw=departDrive.length*5+10;
+      departLine=`<line x1="${sx}" y1="${sy}" x2="${fx}" y2="${fy}" stroke="${color}" stroke-width="1" stroke-opacity="0.4" stroke-dasharray="3,3"/>
+      <rect x="${Math.round(mx-tw/2)}" y="${my-6}" width="${Math.round(tw)}" height="12" rx="5" fill="rgba(255,248,230,0.95)" stroke="${color}" stroke-width="0.8"/>
+      <text x="${mx}" y="${my+3.5}" text-anchor="middle" font-size="6.5" fill="#b06000" font-family="system-ui" font-weight="700">🚩${departDrive}</text>`;
+    }
+
+    // Return line: last stop → stay
+    if(inBbox&&pts.length>0&&returnDrive){
+      const[lx2,ly2]=pts[pts.length-1];
+      const mx=Math.round((lx2+sx)/2), my=Math.round((ly2+sy)/2);
+      const tw=returnDrive.length*5+10;
+      returnLine=`<line x1="${lx2}" y1="${ly2}" x2="${sx}" y2="${sy}" stroke="${color}" stroke-width="1" stroke-opacity="0.4" stroke-dasharray="3,3"/>
+      <rect x="${Math.round(mx-tw/2)}" y="${my-6}" width="${Math.round(tw)}" height="12" rx="5" fill="rgba(230,248,255,0.95)" stroke="${color}" stroke-width="0.8"/>
+      <text x="${mx}" y="${my+3.5}" text-anchor="middle" font-size="6.5" fill="#006080" font-family="system-ui" font-weight="700">🏠${returnDrive}</text>`;
+    }
+  }
+  // Markers + labels — rendered as draggable SVG groups via JS after mount
+  const dotData=mapStops.map((s,i)=>({
+    ix:pts[i][0], iy:pts[i][1],  // initial position
+    lbl:s.shortName||'',
+    num:i+1,
+    driveLabel:s.driveLabel||null,
+  }));
+
+  return`<svg id="daymap" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"
+    style="touch-action:none;cursor:grab"
+    data-color="${color}"
+    data-dots='${JSON.stringify(dotData)}'
+    data-stay='${JSON.stringify(stayInfo||null)}'
+    data-depart='${departDrive||""}'
+    data-return='${returnDrive||""}'>
+    <rect width="${W}" height="${H}" fill="#d0e8f5"/>
+    ${coast}
+    <g id="map-lines"></g>
+    <g id="map-dots"></g>
+  </svg>`;
+}
+
+// ── Draggable map engine ──────────────────────────────────
+let currentDay=1;
+
+function initDraggableMap(){
+  const svg=document.getElementById('daymap');
+  if(!svg)return;
+  const color=svg.dataset.color;
+  const dots=JSON.parse(svg.dataset.dots);
+  const stayRaw=JSON.parse(svg.dataset.stay);
+  const departDrive=svg.dataset.depart;
+  const returnDrive=svg.dataset.return;
+  const R=9;
+
+  // Mutable screen positions for each dot
+  const pos=dots.map(d=>({x:d.ix,y:d.iy}));
+
+  // Stay screen position
+  let sp=null;
+  if(stayRaw){
+    const[bL0,bL1,bA0,bA1]=DAY_BBOX["d"+currentDay]||[130.0,132.0,32.6,34.0];
+    const PAD=20;
+    sp={
+      x:Math.round(PAD+(stayRaw.lng-bL0)/(bL1-bL0)*(W-PAD*2)),
+      y:Math.round(PAD+(bA1-stayRaw.lat)/(bA1-bA0)*(H-PAD*2)),
+      label:stayRaw.label
+    };
+  }
+
+  function drawLines(){
+    const g=document.getElementById('map-lines');
+    if(!g)return;
+    let h='';
+    // Stay box
+    if(sp){
+      const tw=sp.label.length*5.5+10;
+      h+=`<rect x="${Math.round(sp.x-tw/2)}" y="${sp.y-9}" width="${Math.round(tw)}" height="15" rx="4" fill="rgba(255,255,255,0.95)" stroke="${color}" stroke-width="1.3"/>
+      <text x="${sp.x}" y="${sp.y+4}" text-anchor="middle" font-size="8" fill="#3a3228" font-family="system-ui" font-weight="700">${sp.label}</text>`;
+    }
+    // Depart line
+    if(sp&&pos.length>0&&departDrive){
+      const{x:fx,y:fy}=pos[0];
+      const mx=Math.round((sp.x+fx)/2),my=Math.round((sp.y+fy)/2);
+      const tw=departDrive.length*5+10;
+      h+=`<line x1="${sp.x}" y1="${sp.y}" x2="${fx}" y2="${fy}" stroke="${color}" stroke-width="1" stroke-opacity="0.4" stroke-dasharray="3,3"/>
+      <rect x="${Math.round(mx-tw/2)}" y="${my-6}" width="${Math.round(tw)}" height="12" rx="5" fill="rgba(255,248,230,0.95)" stroke="${color}" stroke-width="0.8"/>
+      <text x="${mx}" y="${my+3.5}" text-anchor="middle" font-size="6.5" fill="#b06000" font-family="system-ui" font-weight="700">🚩${departDrive}</text>`;
+    }
+    // Return line
+    if(sp&&pos.length>0&&returnDrive){
+      const{x:lx,y:ly}=pos[pos.length-1];
+      const mx=Math.round((lx+sp.x)/2),my=Math.round((ly+sp.y)/2);
+      const tw=returnDrive.length*5+10;
+      h+=`<line x1="${lx}" y1="${ly}" x2="${sp.x}" y2="${sp.y}" stroke="${color}" stroke-width="1" stroke-opacity="0.4" stroke-dasharray="3,3"/>
+      <rect x="${Math.round(mx-tw/2)}" y="${my-6}" width="${Math.round(tw)}" height="12" rx="5" fill="rgba(230,248,255,0.95)" stroke="${color}" stroke-width="0.8"/>
+      <text x="${mx}" y="${my+3.5}" text-anchor="middle" font-size="6.5" fill="#006080" font-family="system-ui" font-weight="700">🏠${returnDrive}</text>`;
+    }
+    // Route polyline
+    if(pos.length>1){
+      h+=`<path d="${pos.map(({x,y},i)=>(i?'L':'M')+x+','+y).join(' ')}" fill="none" stroke="${color}" stroke-width="1.5" stroke-opacity="0.5" stroke-dasharray="5,3"/>`;
+    }
+    // Drive labels
+    dots.forEach((dot,i)=>{
+      if(i===0||!dot.driveLabel)return;
+      const{x:x1,y:y1}=pos[i-1],{x:x2,y:y2}=pos[i];
+      const mx=Math.round((x1+x2)/2),my=Math.round((y1+y2)/2);
+      const lbl=dot.driveLabel,tw=lbl.length*5.5+10;
+      h+=`<rect x="${Math.round(mx-tw/2)}" y="${my-7}" width="${Math.round(tw)}" height="13" rx="6" fill="rgba(255,255,255,0.93)" stroke="${color}" stroke-width="0.8"/>
+      <text x="${mx}" y="${my+4}" text-anchor="middle" font-size="7" fill="#333" font-family="system-ui" font-weight="700">${lbl}</text>`;
+    });
+    g.innerHTML=h;
+  }
+
+  function drawDots(){
+    const g=document.getElementById('map-dots');
+    if(!g)return;
+    let h='';
+    pos.forEach(({x,y},i)=>{
+      const lbl=dots[i].lbl;
+      const goRight=x<W*0.62;
+      const lx=goRight?x+R+3:x-R-3;
+      const anchor=goRight?'start':'end';
+      const tw=lbl.length*5.5+6;
+      const lbg=lbl?`<rect x="${goRight?lx:Math.round(lx-tw)}" y="${y-7}" width="${Math.round(tw)}" height="13" rx="3" fill="rgba(255,255,255,0.88)"/>`:'';
+      h+=`<g class="dd" data-i="${i}" style="cursor:grab">
+        <circle cx="${x}" cy="${y}" r="${R+5}" fill="transparent"/>
+        <circle cx="${x}" cy="${y}" r="${R}" fill="${color}" stroke="#fff" stroke-width="2"/>
+        <text x="${x}" y="${y+3}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="system-ui" pointer-events="none">${dots[i].num}</text>
+        ${lbg}
+        <text x="${lx}" y="${y+3.5}" text-anchor="${anchor}" font-size="7.5" fill="#2a2218" font-family="system-ui" font-weight="600" pointer-events="none">${lbl}</text>
+      </g>`;
+    });
+    g.innerHTML=h;
+
+    // Drag handlers
+    g.querySelectorAll('.dd').forEach(el=>{
+      const idx=parseInt(el.dataset.i);
+      let active=false,sx0,sy0,ox,oy;
+
+      function getXY(e){
+        const r=svg.getBoundingClientRect();
+        const vb=svg.viewBox.baseVal;
+        const scaleX=vb.width/r.width, scaleY=vb.height/r.height;
+        const cx=e.touches?e.touches[0].clientX:e.clientX;
+        const cy=e.touches?e.touches[0].clientY:e.clientY;
+        return[(cx-r.left)*scaleX,(cy-r.top)*scaleY];
+      }
+
+      el.addEventListener('mousedown',e=>{
+        e.preventDefault(); active=true;
+        [sx0,sy0]=getXY(e); ox=pos[idx].x; oy=pos[idx].y;
+      });
+      el.addEventListener('touchstart',e=>{
+        e.preventDefault(); active=true;
+        [sx0,sy0]=getXY(e); ox=pos[idx].x; oy=pos[idx].y;
+      },{passive:false});
+
+      const move=e=>{
+        if(!active)return; e.preventDefault();
+        const[cx,cy]=getXY(e);
+        pos[idx].x=Math.round(Math.max(R,Math.min(W-R,ox+(cx-sx0))));
+        pos[idx].y=Math.round(Math.max(R,Math.min(H-R,oy+(cy-sy0))));
+        drawLines(); drawDots();
+      };
+      const end=()=>{ active=false; };
+      window.addEventListener('mousemove',move);
+      window.addEventListener('touchmove',move,{passive:false});
+      window.addEventListener('mouseup',end);
+      window.addEventListener('touchend',end);
+    });
+  }
+
+  drawLines();
+  drawDots();
+}
+
+const DAYS=[
+  {
+    id:1,label:"Day 1",date:"7/24 週五",title:"抵達福岡",
+    stay:"fuk",stayLabel:"🏠 福の荘 博多駅南",color:"#8ec8b8",
+    stayInfo:{lat:33.579,lng:130.418,label:"🏠民宿"},
+    depart:{time:"06:45", from:"桃園機場 TPE 起飛", to:"福岡機場 FUK 抵達 10:05", drive:"IT240 飛行約2.5小時", icon:"✈️"},
+    returnHome:{from:"CANAL CITY 運河城",to:"福の荘 博多駅南",drive:"約 5 分",arrive:"約 20:30"},
+    departDrive:"15分", returnDrive:"5分",
+    mapStops:[
+      {lat:33.584,lng:130.444,shortName:"機場",driveLabel:null},
+      {lat:33.579,lng:130.418,shortName:"民宿",driveLabel:"15分"},
+      {lat:33.593,lng:130.352,shortName:"福岡塔",driveLabel:"20分"},
+      {lat:33.595,lng:130.364,shortName:"teamLab",driveLabel:"步行5分"},
+      {lat:33.590,lng:130.411,shortName:"運河城",driveLabel:"15分"},
+    ],
+    stops:[
+      {name:"✈️ 虎航 IT240 桃園起飛",lat:33.584,lng:130.444,time:"06:45",tag:"airport",note:"桃園機場 06:45 起飛 → 福岡機場 10:05 抵達。聯絡租車公司接駁，取2台車（Alphard+SUV）。入境人多預留1小時"},
+      {name:"🏠 福の荘 博多駅南",lat:33.579,lng:130.418,time:"13:00",tag:"hotel",note:"check in，安頓行李，可停2台車",drive:"機場 → 住宿｜約 15 分"},
+      {name:"🗼 福岡塔",lat:33.5933,lng:130.3515,time:"14:30",tag:"sight",note:"9:30–22:00，大人¥1,000。百道濱海邊，絕佳視野！",drive:"住宿 → 福岡塔｜約 20 分"},
+      {name:"🎨 teamLab Forest Fukuoka",lat:33.595,lng:130.364,time:"15:45",tag:"sight",note:"週五11:00開館！務必提前預購票。大人¥2,400 / 4–15歲¥1,000。勿穿高跟鞋，步行5分從福岡塔",drive:"步行約 5 分"},
+      {name:"🛍️ CANAL CITY 博多運河城",lat:33.590,lng:130.411,time:"18:00",tag:"shop",note:"晚餐＋逛街！拉麵競技場、海鮮居酒屋、噴水秀每小時一次，10:00–21:00",drive:"車約 15 分"},
+    ]
+  },
+  {
+    id:2,label:"Day 2",date:"7/25 週六",title:"糸島＋門司港",
+    stay:"fuk",stayLabel:"🏠 福の荘 博多駅南",color:"#b0a0d0",
+    stayInfo:{lat:33.579,lng:130.418,label:"🏠民宿"},
+    depart:{time:"08:30",from:"福の荘 博多駅南",to:"二見ヶ浦夫婦岩（糸島）",drive:"約 40 分",icon:"🚗"},
+    returnHome:{from:"門司港",to:"福の荘 博多駅南",drive:"約 1 小時",arrive:"約 20:30"},
+    departDrive:"40分", returnDrive:"1小時",
+    mapStops:[
+      {lat:33.640,lng:130.197,shortName:"二見ヶ浦",driveLabel:null},
+      {lat:33.556,lng:130.228,shortName:"伊都菜彩",driveLabel:"20分"},
+      {lat:33.943,lng:130.968,shortName:"門司港",driveLabel:"1小時"},
+    ],
+    stops:[
+      {name:"🪨 二見ヶ浦夫婦岩",lat:33.640,lng:130.197,time:"09:10",tag:"sight",note:"海邊打卡巨石鳥居，步道平坦老人友善，免費停車"},
+      {name:"🛒 伊都菜彩＋糸島海鮮午餐",lat:33.556,lng:130.228,time:"10:30",tag:"shop",note:"週六請早！海膽飯、草莓大福。市場旁海鮮餐廳吃午餐",drive:"→ 約 20 分"},
+      {name:"🏛️ 門司港懷舊區＋烤咖哩晚餐",lat:33.943,lng:130.968,time:"15:00",tag:"sight",note:"明治大正建築群，免費參觀。門司港名物烤咖哩晚餐！",drive:"糸島 → 門司港｜約 1 小時"},
+    ]
+  },
+  {
+    id:3,label:"Day 3",date:"7/26 週日",title:"福岡市區",
+    stay:"fuk",stayLabel:"🏠 福の荘 博多駅南",color:"#e8a0a0",
+    stayInfo:{lat:33.579,lng:130.418,label:"🏠民宿"},
+    depart:{time:"10:00",from:"福の荘 博多駅南",to:"住吉神社",drive:"約 10 分",icon:"🚗"},
+    returnHome:{from:"天神",to:"福の荘 博多駅南",drive:"約 10 分",arrive:"約 21:00"},
+    departDrive:"10分", returnDrive:"10分",
+    mapStops:[
+      {lat:33.579,lng:130.418,shortName:"民宿",driveLabel:null},
+      {lat:33.589,lng:130.408,shortName:"住吉神社",driveLabel:"10分"},
+      {lat:33.591,lng:130.394,shortName:"天神",driveLabel:"10分"},
+    ],
+    stops:[
+      {name:"⛩️ 住吉神社",lat:33.589,lng:130.408,time:"10:00",tag:"sight",note:"博多最古老神社，免費，莊嚴靜謐，步道平坦老人友善"},
+      {name:"🏬 天神地下街＋藥妝掃貨",lat:33.590,lng:130.398,time:"11:00",tag:"shop",note:"涼爽好逛，連接大丸・三越・岩田屋各大百貨，10:00–20:00",drive:"住吉神社 → 天神｜約 10 分"},
+      {name:"🍱 天神午餐",lat:33.590,lng:130.399,time:"12:30",tag:"food",note:"推薦：博多もつ鍋やま中 或 拉麵激戰區"},
+      {name:"🏪 大丸・三越百貨",lat:33.590,lng:130.396,time:"15:30",tag:"shop",note:"伴手禮、食品土産一次買齊"},
+      {name:"🍖 天神晚餐",lat:33.591,lng:130.400,time:"19:00",tag:"food",note:"推薦：炭火焼肉なかはら 或 博多もつ鍋"},
+    ]
+  },
+  {
+    id:4,label:"Day 4",date:"7/27 週一",title:"太宰府 → 別府",
+    stay:"bep",stayLabel:"🏠 竹瓦溫泉附近民宿",color:"#e8b878",
+    stayInfo:{lat:33.279,lng:131.501,label:"🏠別府民宿"},
+    depart:{time:"08:20",from:"福の荘 博多駅南",to:"太宰府天満宮",drive:"約 40 分",icon:"🚗"},
+    returnHome:{from:"別府ラクテンチ",to:"竹瓦溫泉附近民宿",drive:"約 15 分",arrive:"約 17:30"},
+    departDrive:"40分", returnDrive:"步行20分",
+    mapStops:[
+      {lat:33.521,lng:130.535,shortName:"①太宰府",driveLabel:null},
+      {lat:33.290,lng:131.497,shortName:"②別府",driveLabel:"1.5小時"},
+      {lat:33.302,lng:131.497,shortName:"③ラクテンチ",driveLabel:"15分"},
+    ],
+    stops:[
+      {name:"⛩️ 太宰府天満宮",lat:33.521,lng:130.535,time:"09:00",tag:"sight",note:"學問之神，步道平坦老人友善。必吃梅枝餅！6:30開放，週一人少舒適 ✅"},
+      {name:"🍗 東洋軒＋入住別府",lat:33.279,lng:131.496,time:"13:00",tag:"food",note:"別府百年老店炸雞天婦羅午餐，再入住民宿check in",drive:"太宰府 → 別府｜約 1.5 小時（高速）"},
+      {name:"🎡 別府ラクテンチ",lat:33.302,lng:131.497,time:"15:30",tag:"sight",note:"九州最古老遊樂園！名物鴨子賽跑・水豚溫泉(2025新開)。大人¥1,300/小孩¥600，17:00閉園",drive:"住宿 → 約 15 分"},
+      {name:"🍶 梅園通居酒屋（晚餐）",lat:33.278,lng:131.503,time:"19:00",tag:"food",note:"大分地雞、關鯖魚，步行至附近居酒屋",drive:"ラクテンチ → 住宿 → 步行｜約 20 分"},
+    ]
+  },
+  {
+    id:5,label:"Day 5",date:"7/28 週二",title:"地獄巡遊＋由布院",
+    stay:"bep",stayLabel:"🏠 竹瓦溫泉附近民宿",color:"#98b898",
+    stayInfo:{lat:33.279,lng:131.501,label:"🏠別府民宿"},
+    depart:{time:"08:00",from:"竹瓦溫泉附近別府住宿",to:"血の池地獄",drive:"約 15 分",icon:"🚗"},
+    returnHome:{from:"別府海鮮居酒屋",to:"竹瓦溫泉附近民宿",drive:"約 10 分",arrive:"約 20:30"},
+    departDrive:"15分", returnDrive:"10分",
+    mapStops:[
+      {lat:33.305,lng:131.491,shortName:"①血の池",driveLabel:null},
+      {lat:33.317,lng:131.469,shortName:"②海地獄",driveLabel:"10分"},
+      {lat:33.316,lng:131.476,shortName:"③地獄蒸",driveLabel:"步行2分"},
+      {lat:33.267,lng:131.369,shortName:"④金鱗湖",driveLabel:"40分"},
+      {lat:33.280,lng:131.505,shortName:"⑤別府晚餐",driveLabel:"40分"},
+    ],
+    stops:[
+      {name:"🔴 血の池地獄",lat:33.305,lng:131.491,time:"08:30",tag:"sight",note:"血紅色，視覺震撼！8:00–17:00，¥450/人"},
+      {name:"🔵 海地獄＋🐊 鬼山地獄",lat:33.317,lng:131.469,time:"09:00",tag:"sight",note:"鈷藍色最漂亮！鬼山地獄有鱷魚，小孩超興奮。各¥450/人",drive:"→ 約 10 分"},
+      {name:"🌋 地獄蒸工房 鉄輪（午餐）",lat:33.316,lng:131.476,time:"10:30",tag:"food",note:"步行2分！地熱蒸海鮮蔬菜，健康美味。10:00–18:00，人多需等號",drive:"步行約 2 分"},
+      {name:"🦆 金鱗湖＋湯の坪街道",lat:33.267,lng:131.369,time:"13:00",tag:"sight",note:"由布院地標，免費。湯の坪街道買布丁、可麗餅、伴手禮！",drive:"地獄蒸 → 由布院｜約 40 分"},
+      {name:"🐟 別府海鮮居酒屋（晚餐）",lat:33.280,lng:131.505,time:"19:00",tag:"food",note:"關鯖魚、大分地雞燒烤",drive:"由布院 → 別府｜約 40 分"},
+    ]
+  },
+  {
+    id:6,label:"Day 6",date:"7/29 週三",title:"動物公園 → 返台",
+    stay:"fly",stayLabel:"✈️ IT751 返台 17:55抵桃園",color:"#c8a0c0",
+    stayInfo:{lat:33.279,lng:131.501,label:"🏠別府民宿"},
+    depart:{time:"08:20",from:"竹瓦溫泉附近別府住宿",to:"九州自然動物公園",drive:"約 30 分",icon:"🚗"},
+    returnHome:{from:"大分機場 OIT",to:"桃園機場 TPE 17:55抵達",drive:"IT751 飛行約1.5小時",arrive:"16:30 起飛"},
+    departDrive:"30分", returnDrive:null,
+    mapStops:[
+      {lat:33.351,lng:131.414,shortName:"①動物公園",driveLabel:null},
+      {lat:33.480,lng:131.736,shortName:"②大分機場",driveLabel:"40分"},
+    ],
+    stops:[
+      {name:"🦁 九州自然動物公園 African Safari",lat:33.351,lng:131.414,time:"08:50",tag:"sight",note:"年中無休 ✅ 8:50開園！叢林巴士務必預購！大人¥2,600 / 小孩¥1,500"},
+      {name:"🚌 叢林巴士＋觸摸區",lat:33.351,lng:131.414,time:"09:00",tag:"sight",note:"可餵獅子・駱駝・大象！觸摸區：天竺鼠・松鼠猴・狗狗沙龍"},
+      {name:"🍱 動物公園園內餐廳（午餐）",lat:33.351,lng:131.414,time:"12:00",tag:"food",note:"炸雞、咖哩最人氣"},
+      {name:"✈️ 大分機場 OIT（還車・返台）",lat:33.480,lng:131.736,time:"14:30",tag:"airport",note:"辦理還車 → IT751 大分 16:30 起飛 → 桃園 17:55 抵達 ✈️ 旅程結束！",drive:"動物公園 → 大分機場｜約 40 分"},
+    ]
+  }
+];
+
+const TAG_LABELS={sight:"景點",food:"餐廳",hotel:"住宿",airport:"機場",shop:"購物"};
+const STAY={
+  fuk:"background:#eef8f4;color:#5a9e8e;border-color:rgba(142,200,184,0.5)",
+  bep:"background:#fdf5ea;color:#c09050;border-color:rgba(232,184,120,0.5)",
+  fly:"background:#fdf0f0;color:#c06060;border-color:rgba(232,160,160,0.5)",
+};
+const DS=[
+  "background:#eef8f4;color:#5a9e8e;border-color:rgba(142,200,184,0.4)",
+  "background:#f2eff8;color:#8878b0;border-color:rgba(176,160,208,0.4)",
+  "background:#fdf0f0;color:#c07070;border-color:rgba(232,160,160,0.4)",
+  "background:#fdf5ea;color:#c09050;border-color:rgba(232,184,120,0.4)",
+  "background:#eef4ee;color:#6a9a6a;border-color:rgba(152,184,152,0.4)",
+  "background:#f8f0f6;color:#a878a0;border-color:rgba(200,160,192,0.4)",
+];
+
+function render(dayId){
+  currentDay=dayId;
+  const day=DAYS.find(d=>d.id===dayId);
+  const c=day.color,ds=DS[day.id-1],dep=day.depart,rh=day.returnHome;
+  const svgMap=makeSVG(day.mapStops,c,day.stayInfo,day.id,day.departDrive,day.returnDrive);
+  const chips=day.mapStops.map((s,i)=>`<div class="chip"><div class="chip-num" style="background:${c}">${i+1}</div><span>${s.shortName.replace(/^[①②③④⑤⑥]/,'')}</span></div>`).join('');
+  const departEntry=`<div class="depart-row"><div class="depart-time-col">${dep.time}</div><div class="depart-mid"><div class="depart-icon-circle" style="border-color:${c};color:${c}">${dep.icon}</div><div class="depart-line"></div></div><div class="depart-card" style="border-color:${c}"><div class="depart-card-top"><div class="depart-label" style="color:${c}">🚩 出發</div><div class="depart-tag" style="${ds}">🚗 ${dep.drive}</div></div><div class="depart-sub">從 <b>${dep.from}</b><br>→ ${dep.to}</div></div></div>`;
+  const tlItems=day.stops.map((stop,i)=>{
+    const driveHtml=stop.drive?`<div class="drive-row"><div class="drive-pill" style="${ds}">🚗 ${stop.drive}</div></div>`:'';
+    return`${i>0&&stop.drive?driveHtml:''}<div class="tl-item"><div class="tl-time">${stop.time}</div><div class="tl-mid"><div class="tl-dot" style="background:${c}">${i+1}</div><div class="tl-line"></div></div><div class="tl-card"><div class="tl-card-top"><div class="tl-name">${stop.name}</div><div class="tl-tag tag-${stop.tag}">${TAG_LABELS[stop.tag]||'景點'}</div></div><div class="tl-note">${stop.note}</div></div></div>`;
+  }).join('');
+  const isLastDay=day.stay==='fly';
+  const rhIcon=isLastDay?'✈️':'🏠';
+  const returnEntry=`<div class="drive-row"><div class="drive-pill" style="${ds}">🚗 ${rh.drive}</div></div><div class="tl-item"><div class="tl-time">${rh.arrive}</div><div class="tl-mid"><div class="tl-dot" style="background:${c};font-size:0.75rem">${rhIcon}</div><div class="tl-line" style="display:none"></div></div><div class="tl-card" style="border-style:dashed;opacity:0.82"><div class="tl-card-top"><div class="tl-name" style="color:var(--muted)">${rhIcon} ${isLastDay?'搭機返台':'返回住宿'}・${rh.to}</div><div class="tl-tag" style="${STAY[day.stay]}">${isLastDay?'返台':'住宿'}</div></div><div class="tl-note">從 ${rh.from} 出發・${rh.drive}</div></div></div>`;
+  document.getElementById('content').innerHTML=`<div class="day-header"><div class="day-badge" style="background:${c}"><div class="num">${day.id}</div><div class="lbl">DAY</div></div><div class="day-info"><div class="day-title">${day.title}</div><div class="day-meta">${day.date}</div></div><div class="stay-badge" style="${STAY[day.stay]}">${day.stayLabel}</div></div><div class="map-wrap">${svgMap}</div><div class="chips">${chips}</div><div class="timeline">${departEntry}${tlItems}${returnEntry}</div>`;
+  document.querySelectorAll('.tab').forEach(t=>{const active=parseInt(t.dataset.day)===dayId;t.classList.toggle('active',active);t.style.background=active?c:'';});
+  window.scrollTo({top:0,behavior:'smooth'});
+  setTimeout(initDraggableMap,0);
+}
+
+DAYS.forEach(day=>{
+  const b=document.createElement('button');
+  b.className='tab'+(day.id===1?' active':'');
+  b.dataset.day=day.id;
+  if(day.id===1){b.style.background=day.color;b.style.borderColor='transparent';}
+  b.innerHTML=`<div style="font-weight:700">${day.label}</div><div style="font-size:0.6rem;opacity:0.85">${day.date.split(' ')[0]}</div>`;
+  b.onclick=()=>render(day.id);
+  document.getElementById('tabs').appendChild(b);
+});
+render(1);
+</script>
+</body>
+</html>
